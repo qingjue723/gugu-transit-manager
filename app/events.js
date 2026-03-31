@@ -1,0 +1,203 @@
+import { eventSource, event_types } from '../../../../events.js';
+import { getRootElement } from './rendering.js';
+import { getSite, state } from './state.js';
+
+function openUrl(url) {
+    if (url) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
+}
+
+function buildMetaPayload(form) {
+    const data = new FormData(form);
+    return {
+        adapterId: String(data.get('adapterId') || '').trim(),
+        group: String(data.get('group') || '').trim(),
+        note: String(data.get('note') || '').trim(),
+        homepage: String(data.get('homepage') || '').trim(),
+        refreshBaseUrl: String(data.get('refreshBaseUrl') || '').trim(),
+        benefit: String(data.get('benefit') || '').trim(),
+        status: String(data.get('status') || '').trim(),
+        source: String(data.get('source') || '').trim(),
+        panelAccessToken: String(data.get('panelAccessToken') || '').trim(),
+        panelUserId: String(data.get('panelUserId') || '').trim(),
+        autoRefreshMode: data.get('enableIntervalRefresh') === 'on' ? 'interval' : 'manual',
+        autoRefreshIntervalMinutes: String(data.get('autoRefreshIntervalMinutes') || '').trim(),
+        lowBalanceAlertThreshold: String(data.get('lowBalanceAlertThreshold') || '').trim(),
+    };
+}
+
+export function createEventController(deps) {
+    const {
+        render,
+        saveSiteMeta,
+        saveSiteState,
+        syncSites,
+        refreshAllSites,
+        refreshSite,
+        detectSiteType,
+        toggleErrorMute,
+        togglePinned,
+        saveCurrentProfileAsConnectionProfile,
+        copyRequestBody,
+        switchSiteProfile,
+    } = deps;
+
+    async function handleAction(action, button) {
+        const siteKey = button.dataset.siteKey || '';
+        const site = getSite(siteKey);
+
+        if (action === 'open-about') {
+            state.selectedSiteKey = '';
+            state.showAbout = true;
+            render(state);
+            return;
+        }
+
+        if (action === 'open-external') {
+            openUrl(String(button.dataset.url || '').trim());
+            return;
+        }
+
+        if (action === 'refresh-all') {
+            await refreshAllSites();
+            return;
+        }
+
+        if (action === 'back-home') {
+            state.selectedSiteKey = '';
+            state.showAbout = false;
+            state.detailTab = 'overview';
+            render(state);
+            return;
+        }
+
+        if (action === 'switch-tab') {
+            state.detailTab = String(button.dataset.tab || 'overview');
+            render(state);
+            return;
+        }
+
+        if (action === 'switch-home-group') {
+            state.homeGroup = String(button.dataset.groupId || '__all__');
+            render(state);
+            return;
+        }
+
+        if (!site) {
+            return;
+        }
+
+        if (action === 'open-detail') {
+            state.showAbout = false;
+            state.selectedSiteKey = site.key;
+            state.detailTab = 'overview';
+            render(state);
+            return;
+        }
+
+        if (action === 'detect-type') {
+            await detectSiteType(site.key);
+            return;
+        }
+        if (action === 'toggle-error-mute') {
+            await toggleErrorMute(site.key);
+            return;
+        }
+        if (action === 'toggle-pinned') {
+            await togglePinned(site.key);
+            return;
+        }
+        if (action === 'save-current-profile') {
+            await saveCurrentProfileAsConnectionProfile(site.key, syncSites);
+            return;
+        }
+        if (action === 'copy-request-body') {
+            await copyRequestBody(site.key, button.dataset.requestId || '');
+            return;
+        }
+        if (action === 'switch-profile') {
+            await switchSiteProfile(site.key, button.dataset.profileId || '', syncSites);
+            return;
+        }
+
+        if (action === 'open-homepage') return openUrl(site.links.homepage);
+        if (action === 'open-benefit') return openUrl(site.links.benefit);
+        if (action === 'open-status') return openUrl(site.links.status);
+        if (action === 'open-source') return openUrl(site.links.source);
+        if (action === 'refresh-site') await refreshSite(site.key);
+    }
+
+    function bindEvents(uiTitle) {
+        const root = getRootElement();
+        if (!root || root.dataset.bound === 'true') {
+            return;
+        }
+
+        root.dataset.bound = 'true';
+        root.addEventListener('click', async event => {
+            const button = event.target instanceof Element ? event.target.closest('[data-action]') : null;
+            if (!(button instanceof HTMLElement)) {
+                return;
+            }
+
+            try {
+                await handleAction(button.dataset.action || '', button);
+            } catch (error) {
+                globalThis.toastr?.error?.(String(error?.message || error || '操作失败。'), uiTitle);
+            }
+        });
+
+        root.addEventListener('change', event => {
+            const target = event.target;
+            if (!(target instanceof HTMLInputElement) || target.name !== 'enableIntervalRefresh') {
+                return;
+            }
+
+            const form = target.closest('form');
+            const intervalInput = form?.querySelector('input[name="autoRefreshIntervalMinutes"]');
+            if (intervalInput instanceof HTMLInputElement) {
+                intervalInput.disabled = !target.checked;
+            }
+        });
+
+        root.addEventListener('submit', async event => {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement) || form.dataset.action !== 'save-meta') {
+                return;
+            }
+
+            event.preventDefault();
+            const siteKey = String(form.dataset.siteKey || '');
+            const payload = buildMetaPayload(form);
+            saveSiteMeta(siteKey, payload);
+            if (!payload.adapterId) {
+                const site = getSite(siteKey);
+                if (site) {
+                    saveSiteState(siteKey, {
+                        ...site.state,
+                        detectedAdapterId: '',
+                        detectedReason: '',
+                    });
+                }
+            }
+
+            globalThis.toastr?.success?.('已保存', uiTitle, { timeOut: 1200 });
+            await syncSites();
+        });
+    }
+
+    function registerSyncEvents() {
+        const rerender = () => void syncSites();
+        eventSource.on(event_types.CONNECTION_PROFILE_CREATED, rerender);
+        eventSource.on(event_types.CONNECTION_PROFILE_UPDATED, rerender);
+        eventSource.on(event_types.CONNECTION_PROFILE_DELETED, rerender);
+        eventSource.on(event_types.CONNECTION_PROFILE_LOADED, rerender);
+        eventSource.on(event_types.SETTINGS_UPDATED, rerender);
+    }
+
+    return {
+        bindEvents,
+        registerSyncEvents,
+    };
+}

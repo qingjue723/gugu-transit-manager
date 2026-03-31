@@ -1,0 +1,152 @@
+.transit-hub-models-select,
+.transit-hub-field input,
+.transit-hub-field select,
+.transit-hub-link-row input,
+.transit-hub-link-row select {
+    width: 100%;
+    border: 1px solid var(--th-border);
+    border-radius: 10px;
+    color: var(--th-text);
+    background: linear-gradient(180deg, color-mix(in srgb, white 3%, transparent), var(--th-control-bg));
+    box-shadow: var(--th-control-shadow);
+    font: 400 12px/1.35 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.transit-hub-models-select {
+    padding: 6px;
+    min-height: 152px;
+    scrollbar-color: color-mix(in srgb, var(--th-accent) 34%, transparent) transparent;
+}
+
+.transit-hub-field {
+    display: grid;
+    gap: 6px;
+}
+
+.transit-hub-group {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+.transit-hub-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.transit-hub-group-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.transit-hub-field-wide {
+    grid-column: 1 / -1;
+}
+
+.transit-hub-toggle-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.transit-hub-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--th-border);
+    border-radius: 10px;
+    background: linear-gradient(180deg, color-mix(in srgb, white 3%, transparent), var(--th-control-bg));
+    box-shadow: var(--th-control-shadow);
+    color: var(--th-text);
+    font: 500 12px/1.2 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-toggle input {
+    margin: 0;
+}
+
+.transit-hub-toggle span {
+    margin: 0;
+}
+
+.transit-hub-inline-setting {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: end;
+}
+
+.transit-hub-inline-setting-toggle {
+    min-height: 38px;
+}
+
+.transit-hub-inline-setting-field {
+    min-width: 0;
+}
+
+.transit-hub-field input:disabled {
+    color: color-mix(in srgb, var(--th-text) 40%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--th-surface) 86%, transparent), color-mix(in srgb, black 12%, var(--th-surface) 88%));
+}
+
+.transit-hub-link-row {
+    display: grid;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--th-surface) 82%, transparent);
+}
+
+.transit-hub-link-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.transit-hub-link-head .transit-hub-icon-action {
+    flex: 0 0 auto;
+}
+
+.transit-hub-link-label {
+    color: var(--th-text);
+    font: 600 12px/1.2 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-field input,
+.transit-hub-field select,
+.transit-hub-link-row input,
+.transit-hub-link-row select {
+    min-height: 38px;
+    padding: 9px 11px;
+}
+
+.transit-hub-field input:focus,
+.transit-hub-field select:focus,
+.transit-hub-link-row input:focus,
+.transit-hub-link-row select:focus,
+.transit-hub-models-select:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--th-accent) 50%, var(--th-border));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 8%, transparent), 0 0 0 1px var(--th-control-ring);
+}
+
+.transit-hub-link-row input::placeholder,
+.transit-hub-field input::placeholder {
+    color: color-mix(in srgb, var(--th-muted) 92%, transparent);
+}
+
+.transit-hub-models-select option {
+    color: var(--th-text);
+    background: color-mix(in srgb, var(--th-surface-soft) 96%, black 4%);
+}

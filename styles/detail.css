@@ -1,0 +1,268 @@
+.transit-hub-record-grid .transit-hub-summary-metric:nth-child(4) .transit-hub-summary-value {
+    font-size: 12px;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.transit-hub-summary-metric-primary .transit-hub-summary-value {
+    font-size: 16px;
+}
+
+.transit-hub-summary-metric-secondary .transit-hub-summary-value {
+    color: color-mix(in srgb, var(--th-text) 80%, transparent);
+}
+
+.transit-hub-summary-metric-up .transit-hub-summary-value {
+    color: color-mix(in srgb, #7ad68c 82%, var(--th-text));
+}
+
+.transit-hub-summary-metric-down .transit-hub-summary-value {
+    color: color-mix(in srgb, #f2a3af 82%, var(--th-text));
+}
+
+.transit-hub-detail-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.transit-hub-detail-actions-compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.transit-hub-detail-actions-single {
+    grid-template-columns: 1fr;
+}
+
+.transit-hub-detail-top-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.transit-hub-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.transit-hub-tab {
+    min-height: 32px;
+    padding: 6px 8px;
+    border: 1px solid var(--th-border);
+    border-radius: 11px;
+    color: var(--th-text);
+    background: linear-gradient(180deg, color-mix(in srgb, white 3%, transparent), var(--th-control-bg));
+    box-shadow: var(--th-control-shadow);
+    font: 500 12px/1.2 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    white-space: nowrap;
+}
+
+.transit-hub-tab-active {
+    color: color-mix(in srgb, white 94%, var(--th-text));
+    border-color: color-mix(in srgb, var(--th-accent) 44%, transparent);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--th-accent) 84%, black 8%), color-mix(in srgb, var(--th-accent) 74%, white 12%));
+}
+
+.transit-hub-models {
+    border: 1px solid var(--th-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--th-surface) 88%, transparent);
+}
+
+.transit-hub-models-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--th-text);
+    font: 600 12px/1.2 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-models-summary::-webkit-details-marker {
+    display: none;
+}
+
+.transit-hub-models-panel {
+    padding: 0 10px 10px;
+}
+
+.transit-hub-alert-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px;
+    border-radius: 12px;
+    background: color-mix(in srgb, #cc8b1d 12%, var(--th-surface) 88%);
+}
+
+.transit-hub-alert-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--th-text);
+    font: 400 11.5px/1.35 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-inline-list,
+.transit-hub-history-list {
+    display: grid;
+}
+
+.transit-hub-inline-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--th-surface) 82%, transparent);
+}
+
+.transit-hub-inline-main {
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+}
+
+.transit-hub-inline-title-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.transit-hub-inline-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 600 12px/1.2 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-inline-meta {
+    color: var(--th-muted);
+    font: 400 11px/1.35 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    word-break: break-word;
+}
+
+.transit-hub-inline-row .transit-hub-action {
+    min-width: 76px;
+}
+
+.transit-hub-request-row {
+    align-items: start;
+}
+
+.transit-hub-request-main {
+    gap: 5px;
+}
+
+.transit-hub-request-title-line {
+    align-items: flex-start;
+}
+
+.transit-hub-request-title {
+    font-size: 12.5px;
+}
+
+.transit-hub-request-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.transit-hub-request-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 18px;
+    padding: 0 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font: 600 10.5px/1 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-request-badge-success {
+    color: color-mix(in srgb, #eefcf1 92%, var(--th-text));
+    background: color-mix(in srgb, #409c5d 74%, transparent);
+}
+
+.transit-hub-request-badge-danger {
+    color: color-mix(in srgb, #fff1f4 92%, var(--th-text));
+    background: color-mix(in srgb, #c95a6d 78%, transparent);
+}
+
+.transit-hub-request-errors {
+    display: grid;
+    gap: 2px;
+}
+
+.transit-hub-request-error-line {
+    color: color-mix(in srgb, var(--th-text) 72%, transparent);
+    line-height: 1.4;
+}
+
+.transit-hub-history-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--th-surface) 82%, transparent);
+}
+
+.transit-hub-history-time {
+    color: var(--th-muted);
+    font: 400 11px/1.35 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-history-value {
+    text-align: right;
+    font: 600 11.5px/1.25 "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-error-panel[data-muted="true"] {
+    opacity: 0.72;
+}
+
+.transit-hub-error-panel {
+    border: 1px solid var(--th-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--th-surface) 88%, transparent);
+}
+
+.transit-hub-error-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--th-text);
+    font: 600 12px/1.2 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-error-summary::-webkit-details-marker {
+    display: none;
+}
+
+.transit-hub-error-summary-meta {
+    color: var(--th-muted);
+    font-weight: 500;
+}
+
+.transit-hub-error-detail {
+    padding: 8px 10px;
+    border-radius: 10px;
+    color: color-mix(in srgb, #ffd2d8 90%, var(--th-text));
+    background: color-mix(in srgb, #d75d72 18%, transparent);
+    font: 400 12px/1.45 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}

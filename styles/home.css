@@ -1,0 +1,178 @@
+.transit-hub-list-row {
+    padding: 8px;
+    border: 1px solid var(--th-border);
+    border-radius: 14px;
+    background: linear-gradient(180deg, color-mix(in srgb, white 4%, transparent), color-mix(in srgb, var(--th-surface-soft) 94%, transparent));
+    cursor: pointer;
+    transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.transit-hub-top-alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-bottom: 6px;
+}
+
+.transit-hub-top-alert-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--th-muted);
+    font: 400 11px/1.3 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-list-row[data-current="true"] {
+    border-color: color-mix(in srgb, var(--th-accent) 34%, var(--th-border));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--th-accent) 16%, transparent);
+}
+
+.transit-hub-list-row:hover {
+    transform: translateY(-1px);
+}
+
+.transit-hub-list-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.transit-hub-list-main {
+    min-width: 0;
+}
+
+.transit-hub-list-title-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.transit-hub-list-title {
+    margin: 0;
+    font: 600 13px/1.25 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.transit-hub-list-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.transit-hub-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 19px;
+    padding: 0 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    color: var(--th-muted);
+    background: color-mix(in srgb, var(--th-text) 8%, transparent);
+    font: 500 10.5px/1 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-badge-accent {
+    color: color-mix(in srgb, white 92%, var(--th-text));
+    background: color-mix(in srgb, var(--th-accent) 80%, black 8%);
+}
+
+.transit-hub-badge-warning {
+    color: color-mix(in srgb, #fff8e6 92%, var(--th-text));
+    background: color-mix(in srgb, #cc8b1d 72%, transparent);
+}
+
+.transit-hub-badge-soft {
+    flex: 0 0 auto;
+    background: color-mix(in srgb, var(--th-text) 6%, transparent);
+}
+
+.transit-hub-list-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+}
+
+.transit-hub-list-note {
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--th-muted);
+    font: 400 11px/1.3 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-list-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr);
+    align-items: end;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.transit-hub-row-metric {
+    display: grid;
+    gap: 2px;
+}
+
+.transit-hub-row-metric-label {
+    color: var(--th-muted);
+    font: 500 10.5px/1.1 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-row-metric-value {
+    display: block;
+    font: 600 12px/1.1 "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-row-metric-primary .transit-hub-row-metric-value {
+    font-size: 15px;
+    color: color-mix(in srgb, var(--th-text) 96%, white 4%);
+}
+
+.transit-hub-row-metric-secondary .transit-hub-row-metric-value {
+    color: color-mix(in srgb, var(--th-text) 78%, transparent);
+}
+
+.transit-hub-row-metric-up .transit-hub-row-metric-value {
+    color: color-mix(in srgb, #7ad68c 82%, var(--th-text));
+}
+
+.transit-hub-row-metric-down .transit-hub-row-metric-value {
+    color: color-mix(in srgb, #f2a3af 82%, var(--th-text));
+}
+
+.transit-hub-row-metric-tertiary .transit-hub-row-metric-label {
+    font-size: 10px;
+}
+
+.transit-hub-row-metric-tertiary .transit-hub-row-metric-value {
+    color: color-mix(in srgb, var(--th-text) 68%, transparent);
+    font-size: 11px;
+}
+
+.transit-hub-error-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: var(--th-error);
+    opacity: 0.82;
+    flex: 0 0 auto;
+}
+
+.transit-hub-error-indicator-muted {
+    color: var(--th-muted);
+    opacity: 0.44;
+}
+
+.transit-hub-error-indicator-warning {
+    color: color-mix(in srgb, #f3be63 86%, var(--th-text));
+    opacity: 0.82;
+}

@@ -1,0 +1,40 @@
+export const state = {
+    sites: [],
+    selectedSiteKey: '',
+    showAbout: false,
+    detailTab: 'overview',
+    homeGroup: '__all__',
+    refreshingKeys: [],
+    refreshAllPending: false,
+    startupRefreshDone: false,
+};
+
+export function getSite(siteKey) {
+    return state.sites.find(site => site.key === siteKey) || null;
+}
+
+export function getCurrentSite() {
+    return state.sites.find(site => site.isCurrent) || null;
+}
+
+export function getRequestRecord(site, requestId) {
+    return (site?.state?.requestHistory || []).find(item => item.id === requestId) || null;
+}
+
+export function addRefreshing(siteKey) {
+    if (!state.refreshingKeys.includes(siteKey)) {
+        state.refreshingKeys = [...state.refreshingKeys, siteKey];
+    }
+}
+
+export function removeRefreshing(siteKey) {
+    state.refreshingKeys = state.refreshingKeys.filter(key => key !== siteKey);
+}
+
+export function isIgnoredError(site) {
+    return Boolean(site?.meta?.muteError);
+}
+
+export function isPinned(site) {
+    return Boolean(site?.meta?.pinned);
+}
