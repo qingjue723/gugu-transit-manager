@@ -1,0 +1,18 @@
+name: Sync main to Gitee
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push to Gitee main branch
+        run: |
+          git push --force "https://canaan723:${{ secrets.GITEE_TOKEN }}@gitee.com/canaan723/gugu-transit-manager.git" main:main
