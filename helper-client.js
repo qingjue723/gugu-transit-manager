@@ -53,6 +53,36 @@ export async function checkTransitHelper(helperBaseUrl) {
     return await fetchHelperJson(normalized, '/health');
 }
 
+export async function fetchProjectStatus(helperBaseUrl) {
+    const normalized = normalizeHelperBaseUrl(helperBaseUrl);
+    const payload = await fetchHelperJson(normalized, '/v1/project-status');
+    if (!payload?.ok || !payload?.data) {
+        throw new Error(String(payload?.error || '未能读取项目状态。'));
+    }
+
+    return payload.data;
+}
+
+export async function fetchProjectUpdates(helperBaseUrl) {
+    const normalized = normalizeHelperBaseUrl(helperBaseUrl);
+    const payload = await fetchHelperJson(normalized, '/v1/check-updates', {});
+    if (!payload?.ok || !payload?.data) {
+        throw new Error(String(payload?.error || '未能检查更新。'));
+    }
+
+    return payload.data;
+}
+
+export async function updateProjectRepos(helperBaseUrl) {
+    const normalized = normalizeHelperBaseUrl(helperBaseUrl);
+    const payload = await fetchHelperJson(normalized, '/v1/update-project', {});
+    if (!payload?.ok || !payload?.data) {
+        throw new Error(String(payload?.error || '未能更新项目。'));
+    }
+
+    return payload.data;
+}
+
 export async function refreshSiteViaHelper(helperBaseUrl, { site, profile, includeModels = false }) {
     const normalized = normalizeHelperBaseUrl(helperBaseUrl);
     if (!normalized) {

@@ -36,6 +36,9 @@ export function createEventController(deps) {
         refreshAllSites,
         refreshSite,
         detectSiteType,
+        loadAboutStatus,
+        checkAboutUpdates,
+        updateAboutProject,
         toggleErrorMute,
         togglePinned,
         saveCurrentProfileAsConnectionProfile,
@@ -43,7 +46,7 @@ export function createEventController(deps) {
         switchSiteProfile,
     } = deps;
 
-    async function handleAction(action, button) {
+    async function handleAction(action, button, uiTitle) {
         const siteKey = button.dataset.siteKey || '';
         const site = getSite(siteKey);
 
@@ -51,6 +54,19 @@ export function createEventController(deps) {
             state.selectedSiteKey = '';
             state.showAbout = true;
             render(state);
+            await loadAboutStatus().catch(() => null);
+            return;
+        }
+
+        if (action === 'check-project-updates') {
+            await checkAboutUpdates();
+            globalThis.toastr?.success?.('检查完成', uiTitle, { timeOut: 1200 });
+            return;
+        }
+
+        if (action === 'update-project') {
+            await updateAboutProject();
+            globalThis.toastr?.success?.('前端扩展和后端插件已尝试更新，后端插件更新后请重启酒馆。', uiTitle, { timeOut: 2200 });
             return;
         }
 
@@ -142,7 +158,7 @@ export function createEventController(deps) {
             }
 
             try {
-                await handleAction(button.dataset.action || '', button);
+                await handleAction(button.dataset.action || '', button, uiTitle);
             } catch (error) {
                 globalThis.toastr?.error?.(String(error?.message || error || '操作失败。'), uiTitle);
             }

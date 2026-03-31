@@ -2,9 +2,9 @@ import { renderAbout } from './ui/about-view.js';
 import { renderDetail } from './ui/detail-view.js';
 import { renderHome } from './ui/home-view.js';
 
-export function renderApp({ sites, selectedSiteKey, refreshingKeys, refreshAllPending, detailTab, homeGroup, showAbout }) {
+export function renderApp({ sites, selectedSiteKey, refreshingKeys, refreshAllPending, detailTab, homeGroup, showAbout, aboutStatus, aboutPending }) {
     if (showAbout) {
-        return `<section class="transit-hub-shell">${renderAbout()}</section>`;
+        return `<section class="transit-hub-shell">${renderAbout({ aboutStatus, aboutPending })}</section>`;
     }
 
     const current = sites.find(site => site.key === selectedSiteKey);

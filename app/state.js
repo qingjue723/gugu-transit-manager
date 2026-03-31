@@ -2,6 +2,8 @@ export const state = {
     sites: [],
     selectedSiteKey: '',
     showAbout: false,
+    aboutStatus: null,
+    aboutPending: false,
     detailTab: 'overview',
     homeGroup: '__all__',
     refreshingKeys: [],

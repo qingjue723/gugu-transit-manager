@@ -1,33 +1,104 @@
 import { escapeHtml } from './formatters.js';
 
 const ABOUT_LINKS = [
-    {
-        label: '作者',
-        value: '清绝',
-        href: '',
-        icon: 'fa-regular fa-user',
-    },
-    {
-        label: '文档',
-        value: 'blog.qjyg.de',
-        href: 'https://blog.qjyg.de',
-        icon: 'fa-solid fa-book-open',
-    },
-    {
-        label: '前端仓库',
-        value: 'canaan723/gugu-transit-manager',
-        href: 'https://github.com/canaan723/gugu-transit-manager',
-        icon: 'fa-brands fa-github',
-    },
-    {
-        label: '插件仓库',
-        value: 'canaan723/gugu-transit-manager-plugin',
-        href: 'https://github.com/canaan723/gugu-transit-manager-plugin',
-        icon: 'fa-brands fa-github',
-    },
+    { label: '作者', value: '清绝', href: '', icon: 'fa-regular fa-user' },
+    { label: '文档', value: 'blog.qjyg.de', href: 'https://blog.qjyg.de', icon: 'fa-solid fa-book-open' },
+    { label: '前端仓库', value: 'canaan723/gugu-transit-manager', href: 'https://github.com/canaan723/gugu-transit-manager', icon: 'fa-brands fa-github' },
+    { label: '后端仓库', value: 'canaan723/gugu-transit-manager-plugin', href: 'https://github.com/canaan723/gugu-transit-manager-plugin', icon: 'fa-brands fa-github' },
 ];
 
-export function renderAbout() {
+function renderStateBadge(kind, text) {
+    const className = {
+        ok: 'transit-hub-badge-accent',
+        warn: 'transit-hub-badge-warning',
+        muted: 'transit-hub-badge-muted',
+    }[kind] || 'transit-hub-badge-muted';
+    return `<span class="transit-hub-badge ${className}">${escapeHtml(text)}</span>`;
+}
+
+function renderRepoRow(label, repo, updateInfo) {
+    const installed = repo?.installed;
+    const version = repo?.version || repo?.manifestVersion || '未检测到';
+    const updateAvailable = updateInfo?.updateAvailable === true;
+    const updateText = !repo
+        ? '需要先连接后端插件'
+        : updateInfo?.canCheckUpdates
+            ? (updateAvailable ? `可更新 · 落后 ${updateInfo.behindCount} 次提交` : '已是最新')
+            : (repo.isGitRepo ? '未检查更新' : '当前不是 Git 仓库');
+    const badge = installed === true
+        ? renderStateBadge('ok', '已安装')
+        : installed === false
+            ? renderStateBadge('warn', '未安装')
+            : renderStateBadge('muted', '未检测');
+
+    return `
+        <div class="transit-hub-about-row">
+            <div class="transit-hub-about-main">
+                <div class="transit-hub-about-label">${escapeHtml(label)}</div>
+                <div class="transit-hub-about-value">${escapeHtml(version)}</div>
+                <div class="transit-hub-detail-meta">${escapeHtml(updateText)}</div>
+            </div>
+            ${badge}
+        </div>
+    `;
+}
+
+function renderStatusSection(aboutStatus, aboutPending) {
+    const project = aboutStatus?.project || null;
+    const updates = aboutStatus?.updates || null;
+    const helperReady = Boolean(aboutStatus?.helper?.ready);
+    const backendEnabled = project?.backendPluginEnabled;
+    const statusError = String(aboutStatus?.error || '').trim();
+    const helperMeta = helperReady
+        ? '可以使用刷新、探测、更新检查'
+        : (statusError || '可能未安装、未重启，或后端插件未开启');
+    const backendMeta = backendEnabled === true
+        ? '酒馆配置里的后端插件总开关已开启'
+        : backendEnabled === false
+            ? '酒馆配置里的后端插件总开关未开启'
+            : '连接后端插件后才能读取酒馆配置';
+    const backendBadge = backendEnabled === true
+        ? renderStateBadge('ok', '已开启')
+        : backendEnabled === false
+            ? renderStateBadge('warn', '未开启')
+            : renderStateBadge('muted', '未检测');
+
+    return `
+        <section class="transit-hub-panel transit-hub-about-hero">
+            <div class="transit-hub-group-head">
+                <div class="transit-hub-section-title">项目状态</div>
+                <div class="transit-hub-group-meta">${aboutPending ? '处理中…' : '可操作'}</div>
+            </div>
+            <div class="transit-hub-about-grid">
+                <div class="transit-hub-about-row">
+                    <div class="transit-hub-about-main">
+                        <div class="transit-hub-about-label">后端插件连接</div>
+                        <div class="transit-hub-about-value">${helperReady ? '连接正常' : '未连接'}</div>
+                        <div class="transit-hub-detail-meta">${escapeHtml(helperMeta)}</div>
+                    </div>
+                    ${renderStateBadge(helperReady ? 'ok' : 'warn', helperReady ? '正常' : '异常')}
+                </div>
+                <div class="transit-hub-about-row">
+                    <div class="transit-hub-about-main">
+                        <div class="transit-hub-about-label">后端插件开关</div>
+                        <div class="transit-hub-about-value">${backendEnabled === true ? '已开启' : backendEnabled === false ? '未开启' : '未检测'}</div>
+                        <div class="transit-hub-detail-meta">${escapeHtml(backendMeta)}</div>
+                    </div>
+                    ${backendBadge}
+                </div>
+                ${renderRepoRow('前端扩展', project?.frontend, updates?.frontend)}
+                ${renderRepoRow('后端插件', project?.backend, updates?.backend)}
+            </div>
+            <div class="transit-hub-about-actions">
+                <button class="transit-hub-action" type="button" data-action="check-project-updates" ${aboutPending ? 'disabled' : ''}>检查更新</button>
+                <button class="transit-hub-primary" type="button" data-action="update-project" ${aboutPending ? 'disabled' : ''}>更新前后端</button>
+            </div>
+            ${aboutStatus?.lastUpdateResult ? '<div class="transit-hub-detail-meta transit-hub-about-note">后端插件更新后需要重启酒馆才能生效。</div>' : ''}
+        </section>
+    `;
+}
+
+export function renderAbout({ aboutStatus, aboutPending }) {
     return `
         <section class="transit-hub-view">
             <header class="transit-hub-detail-top">
@@ -40,6 +111,8 @@ export function renderAbout() {
                 </div>
                 <div></div>
             </header>
+
+            ${renderStatusSection(aboutStatus, aboutPending)}
 
             <section class="transit-hub-panel transit-hub-about-hero">
                 <div class="transit-hub-group-head">

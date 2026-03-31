@@ -1,4 +1,11 @@
-import { checkTransitHelper, detectSiteViaHelper, refreshSiteViaHelper } from '../helper-client.js';
+import {
+    checkTransitHelper,
+    detectSiteViaHelper,
+    fetchProjectStatus,
+    fetchProjectUpdates,
+    refreshSiteViaHelper,
+    updateProjectRepos,
+} from '../helper-client.js';
 import { HELPER_BASE_URL, UI_TITLE } from '../constants.js';
 import { deriveSites, ensureSettings, readCurrentProfileSnapshot, saveSiteMeta, saveSiteState } from '../site-data.js';
 import {
@@ -20,6 +27,33 @@ import {
 const MINUTE_MS = 60 * 1000;
 const refreshTimers = new Map();
 
+function getErrorMessage(error) {
+    return String(error?.message || error || '刷新失败。');
+}
+
+function isNewApiCredentialHintNeeded(site, error) {
+    const adapterId = String(site?.adapterId || site?.state?.detectedAdapterId || '').trim();
+    if (adapterId !== 'new-api') {
+        return false;
+    }
+
+    const missingToken = !String(site?.meta?.panelAccessToken || '').trim();
+    const missingUserId = !String(site?.meta?.panelUserId || '').trim();
+    if (!missingToken && !missingUserId) {
+        return false;
+    }
+
+    return /access token|token 无效|无权进行此操作|401|403|未授权|鉴权/i.test(getErrorMessage(error));
+}
+
+function normalizeRefreshError(site, error) {
+    if (isNewApiCredentialHintNeeded(site, error)) {
+        return new Error('已识别为 New API 系，请到“设置”页填写面板令牌和用户 ID 后再刷新。');
+    }
+
+    return error instanceof Error ? error : new Error(getErrorMessage(error));
+}
+
 function clearRefreshTimers() {
     for (const timer of refreshTimers.values()) {
         window.clearTimeout(timer);
@@ -29,6 +63,86 @@ function clearRefreshTimers() {
 }
 
 export function createRefreshController(render) {
+    async function loadAboutStatus() {
+        state.aboutPending = true;
+        render(state);
+        try {
+            const helper = await checkTransitHelper(HELPER_BASE_URL);
+            const project = await fetchProjectStatus(HELPER_BASE_URL);
+            state.aboutStatus = {
+                helper,
+                project,
+                updates: state.aboutStatus?.updates || null,
+                lastUpdateResult: state.aboutStatus?.lastUpdateResult || null,
+                error: '',
+            };
+            return state.aboutStatus;
+        } catch (error) {
+            state.aboutStatus = {
+                helper: null,
+                project: null,
+                updates: null,
+                lastUpdateResult: null,
+                error: getErrorMessage(error),
+            };
+            throw error;
+        } finally {
+            state.aboutPending = false;
+            render(state);
+        }
+    }
+
+    async function checkAboutUpdates() {
+        state.aboutPending = true;
+        render(state);
+        try {
+            const updates = await fetchProjectUpdates(HELPER_BASE_URL);
+            state.aboutStatus = {
+                ...(state.aboutStatus || {}),
+                updates,
+                error: '',
+            };
+            return updates;
+        } catch (error) {
+            state.aboutStatus = {
+                ...(state.aboutStatus || {}),
+                error: getErrorMessage(error),
+            };
+            throw error;
+        } finally {
+            state.aboutPending = false;
+            render(state);
+        }
+    }
+
+    async function updateAboutProject() {
+        state.aboutPending = true;
+        render(state);
+        try {
+            const result = await updateProjectRepos(HELPER_BASE_URL);
+            const helper = await checkTransitHelper(HELPER_BASE_URL).catch(() => null);
+            const project = await fetchProjectStatus(HELPER_BASE_URL).catch(() => null);
+            const updates = await fetchProjectUpdates(HELPER_BASE_URL).catch(() => null);
+            state.aboutStatus = {
+                helper,
+                project,
+                updates,
+                lastUpdateResult: result,
+                error: '',
+            };
+            return result;
+        } catch (error) {
+            state.aboutStatus = {
+                ...(state.aboutStatus || {}),
+                error: getErrorMessage(error),
+            };
+            throw error;
+        } finally {
+            state.aboutPending = false;
+            render(state);
+        }
+    }
+
     function scheduleTimedRefreshes() {
         clearRefreshTimers();
 
@@ -108,20 +222,22 @@ export function createRefreshController(render) {
         await syncSites();
         let site = getSite(siteKey);
         if (!site) {
-            return null;
+            return { site: null, detectResult: null };
         }
 
+        let detectResult = null;
         if (!site.meta?.adapterId) {
-            await detectSiteType(siteKey, { silent: true });
+            detectResult = await detectSiteType(siteKey, { silent: true });
             await syncSites();
             site = getSite(siteKey);
         }
 
-        return site;
+        return { site, detectResult };
     }
 
     async function refreshSite(siteKey) {
-        let site = await resolveRefreshSite(siteKey);
+        const resolved = await resolveRefreshSite(siteKey);
+        let site = resolved.site;
         if (!site || state.refreshingKeys.includes(siteKey)) {
             return;
         }
@@ -157,8 +273,9 @@ export function createRefreshController(render) {
                 globalThis.toastr?.warning?.(`余额低：${site.displayName}`, UI_TITLE, { timeOut: 2400 });
             }
         } catch (error) {
-            saveSiteState(siteKey, buildFailureState(site, error, new Date().toISOString()));
-            throw error;
+            const normalizedError = normalizeRefreshError(site, error);
+            saveSiteState(siteKey, buildFailureState(site, normalizedError, new Date().toISOString()));
+            throw normalizedError;
         } finally {
             removeRefreshing(siteKey);
             await syncSites();
@@ -291,15 +408,18 @@ export function createRefreshController(render) {
     }
 
     return {
+        checkAboutUpdates,
         checkTransitHelper: () => checkTransitHelper(HELPER_BASE_URL),
         copyRequestBody,
         detectSiteType,
         handleTrackedRequest,
+        loadAboutStatus,
         refreshAllSites,
         refreshSite,
         runStartupRefreshes,
         syncSites,
         toggleErrorMute,
         togglePinned,
+        updateAboutProject,
     };
 }
