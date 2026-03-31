@@ -78,9 +78,9 @@ function getWindowRequestStats(site, cutoffTime) {
     };
 }
 
-function getWindowRefreshErrorCount(site, cutoffTime) {
-    const history = Array.isArray(site.state?.refreshHistory) ? site.state.refreshHistory : [];
-    return history.filter(item => parseHistoryTime(item?.at) >= cutoffTime && item?.ok === false).length;
+function getWindowRequestErrorCount(site, cutoffTime) {
+    const history = Array.isArray(site.state?.requestHistory) ? site.state.requestHistory : [];
+    return history.filter(item => parseHistoryTime(item?.createdAt) >= cutoffTime && item?.ok === false).length;
 }
 
 function buildWindowStats(site, windowMs) {
@@ -94,7 +94,7 @@ function buildWindowStats(site, windowMs) {
     const baselineBalance = Number(baseline?.amount);
     const baselineUsed = Number(baseline?.usedAmount);
     const requestStats = getWindowRequestStats(site, cutoffTime);
-    const errorCount = getWindowRefreshErrorCount(site, cutoffTime);
+    const errorCount = getWindowRequestErrorCount(site, cutoffTime);
 
     return {
         balanceDelta: Number.isFinite(currentBalance) && Number.isFinite(baselineBalance)

@@ -87,7 +87,7 @@ function renderRequestRow(site, request) {
                 ` : ''}
             </div>
             <button class="transit-hub-action" type="button" data-action="copy-request-body" data-site-key="${site.key}" data-request-id="${request.id}">
-                复制排错
+                复制详细信息
             </button>
         </div>
     `;

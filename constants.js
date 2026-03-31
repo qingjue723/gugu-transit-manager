@@ -30,7 +30,7 @@ export const LINK_LABELS = {
     homepage: '站点页面',
     benefit: '福利站',
     status: '模型状态',
-    source: '来源页',
+    source: '发布页',
 };
 
 export const ALLOW_EMPTY = ['stop-strings', 'start-reply-with'];

@@ -287,7 +287,7 @@ export function createRefreshController(render) {
         };
 
         await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
-        globalThis.toastr?.success?.('已复制排错信息', UI_TITLE, { timeOut: 1200 });
+        globalThis.toastr?.success?.('已复制详细信息', UI_TITLE, { timeOut: 1200 });
     }
 
     return {

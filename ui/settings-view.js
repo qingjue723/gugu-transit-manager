@@ -133,7 +133,7 @@ export function renderSettingsTab(site, adapters) {
                     })}
                     ${renderLinkEditor(site, {
                         field: 'source',
-                        label: '来源页',
+                        label: '发布页',
                         action: 'open-source',
                         icon: 'fa-solid fa-compass',
                         buttonLabel: LINK_LABELS.source,
