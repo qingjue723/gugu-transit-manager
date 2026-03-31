@@ -84,6 +84,10 @@ function getFetchErrorMessage(response, payload, fallback) {
     return String(payload?.error || payload?.message || response?.statusText || fallback);
 }
 
+function getQuietStatusText(error, fallback) {
+    return String(error?.message || error || fallback || '暂时无法获取更新状态');
+}
+
 async function fetchJson(url, body) {
     let response;
     try {
@@ -181,13 +185,18 @@ function buildFrontendUpdateStatus(installed, versionInfo, error = '', markerHin
     }
 
     const isGitRepo = Boolean(versionInfo?.currentCommitHash);
+    const localHash = String(versionInfo?.currentCommitHash || '').trim();
+    const remoteHash = String(versionInfo?.remoteHash || '').trim();
+    const behindCount = Number(versionInfo?.behindCount || 0);
+    const updateAvailable = isGitRepo && Boolean(localHash) && Boolean(remoteHash) && localHash !== remoteHash;
+
     return {
         canCheckUpdates: isGitRepo,
-        updateAvailable: isGitRepo ? versionInfo?.isUpToDate === false : false,
-        behindCount: Number(versionInfo?.behindCount || 0),
+        updateAvailable,
+        behindCount: Number.isFinite(behindCount) ? behindCount : 0,
         remoteUrl: String(versionInfo?.remoteUrl || ''),
         currentBranchName: String(versionInfo?.currentBranchName || ''),
-        currentCommitHash: String(versionInfo?.currentCommitHash || ''),
+        currentCommitHash: localHash,
         error: '',
         markerHint,
     };
@@ -196,8 +205,7 @@ function buildFrontendUpdateStatus(installed, versionInfo, error = '', markerHin
 async function loadFrontendVersionInfo() {
     const manifestVersion = await fetchManifestVersion();
     const installMarker = await readInstallMarkerFile();
-    const updateMarker = readStoredUpdateMarker();
-    return { manifestVersion, installMarker, updateMarker };
+    return { manifestVersion, installMarker };
 }
 
 export async function fetchFrontendProjectStatus() {
@@ -213,7 +221,7 @@ export async function fetchFrontendProjectStatus() {
             manifestVersion,
             installType: '',
             markerHint: '',
-            error: String(error?.message || error || '读取前端扩展失败。'),
+            error: getQuietStatusText(error, '暂时无法读取前端状态'),
         };
     }
 
@@ -251,7 +259,7 @@ export async function fetchFrontendProjectStatus() {
             manifestVersion,
             installType: installed.type,
             markerHint: '',
-            error: String(error?.message || error || '读取前端扩展失败。'),
+            error: getQuietStatusText(error, '暂时无法读取前端状态'),
         };
     }
 }
@@ -262,7 +270,7 @@ export async function fetchFrontendProjectUpdates() {
     try {
         installed = await resolveInstalledExtension();
     } catch (error) {
-        return buildFrontendUpdateStatus(true, null, String(error?.message || error || '检查前端扩展更新失败。'), '');
+        return buildFrontendUpdateStatus(true, null, getQuietStatusText(error, '暂时无法检查前端更新'), '');
     }
 
     if (!installed) {
@@ -277,7 +285,7 @@ export async function fetchFrontendProjectUpdates() {
         const currentCommitHash = String(versionInfo?.currentCommitHash || '').trim();
         return buildFrontendUpdateStatus(true, versionInfo, '', buildMarkerHint(installMarker, currentCommitHash));
     } catch (error) {
-        return buildFrontendUpdateStatus(true, null, String(error?.message || error || '检查前端扩展更新失败。'), '');
+        return buildFrontendUpdateStatus(true, null, getQuietStatusText(error, '暂时无法检查前端更新'), '');
     }
 }
 
@@ -405,4 +413,3 @@ export async function detectSiteViaHelper(helperBaseUrl, { site, profile }) {
 
     return payload.data;
 }
-

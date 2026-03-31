@@ -47,13 +47,16 @@ function getRepoMeta(repo, updateInfo, pendingApply) {
     }
 
     if (updateInfo?.canCheckUpdates) {
-        return updateInfo.updateAvailable
-            ? `可更新 · 落后 ${updateInfo.behindCount} 次提交`
-            : '已是最新';
+        if (updateInfo.updateAvailable) {
+            return updateInfo.behindCount > 0
+                ? `可更新 · 落后 ${updateInfo.behindCount} 次提交`
+                : '可更新';
+        }
+        return '已是最新';
     }
 
     if (repo.isGitRepo) {
-        return repo.installType === 'global' ? '全局安装' : repo.installType === 'local' ? '当前用户安装' : '未检查更新';
+        return repo.installType === 'global' ? '全局安装' : repo.installType === 'local' ? '当前用户安装' : '暂时无法检查更新';
     }
 
     return repo.installType === 'global' ? '全局安装' : repo.installType === 'local' ? '当前用户安装' : '当前不是 Git 仓库';
@@ -115,7 +118,7 @@ function getUpdateActionText(aboutStatus, aboutPending) {
     return '插件更新';
 }
 
-function renderPendingNote(pendingApply, statusError) {
+function renderPendingNote(pendingApply) {
     if (pendingApply?.frontendRefresh && pendingApply?.backendRestart) {
         return '前端已更新，刷新页面生效；后端已更新，重启酒馆生效。';
     }
@@ -125,9 +128,6 @@ function renderPendingNote(pendingApply, statusError) {
     if (pendingApply?.backendRestart) {
         return '后端已更新，重启酒馆后生效。';
     }
-    if (statusError) {
-        return statusError;
-    }
     return '';
 }
 
@@ -136,11 +136,10 @@ function renderStatusSection(aboutStatus, aboutPending) {
     const updates = aboutStatus?.updates || null;
     const helperReady = Boolean(aboutStatus?.helper?.ready);
     const backendEnabled = project?.backendPluginEnabled;
-    const statusError = String(aboutStatus?.error || '').trim();
     const pendingApply = aboutStatus?.pendingApply || null;
     const helperMeta = helperReady
         ? '可以使用刷新、探测、更新检查'
-        : (statusError || '可能未安装、未重启，或后端插件未开启');
+        : '暂时未连接后端插件';
     const backendMeta = backendEnabled === true
         ? '酒馆配置里的后端插件总开关已开启'
         : backendEnabled === false
@@ -152,7 +151,7 @@ function renderStatusSection(aboutStatus, aboutPending) {
             ? renderStateBadge('warn', '未开启')
             : renderStateBadge('muted', '未检测');
     const updateActionText = getUpdateActionText(aboutStatus, aboutPending);
-    const pendingNote = renderPendingNote(pendingApply, statusError);
+    const pendingNote = renderPendingNote(pendingApply);
 
     return `
         <section class="transit-hub-panel transit-hub-about-hero">
@@ -165,10 +164,10 @@ function renderStatusSection(aboutStatus, aboutPending) {
                 <div class="transit-hub-about-row">
                     <div class="transit-hub-about-main">
                         <div class="transit-hub-about-label">后端插件连接</div>
-                        <div class="transit-hub-about-value">${helperReady ? '连接正常' : '未连接'}</div>
+                        <div class="transit-hub-about-value">${helperReady ? '连接正常' : '暂未连接'}</div>
                         <div class="transit-hub-detail-meta">${escapeHtml(helperMeta)}</div>
                     </div>
-                    ${renderStateBadge(helperReady ? 'ok' : 'warn', helperReady ? '正常' : '异常')}
+                    ${renderStateBadge(helperReady ? 'ok' : 'muted', helperReady ? '正常' : '未连接')}
                 </div>
                 <div class="transit-hub-about-row">
                     <div class="transit-hub-about-main">
