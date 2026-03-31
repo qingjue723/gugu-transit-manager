@@ -6,8 +6,10 @@
 
 仓库地址：
 
-- 前端扩展：`https://github.com/canaan723/gugu-transit-manager`
-- 后端插件：`https://github.com/canaan723/gugu-transit-manager-plugin`
+- 前端扩展 GitHub：`https://github.com/canaan723/gugu-transit-manager`
+- 前端扩展 Gitee：`https://gitee.com/canaan723/gugu-transit-manager`
+- 后端插件 GitHub：`https://github.com/canaan723/gugu-transit-manager-plugin`
+- 后端插件 Gitee：`https://gitee.com/canaan723/gugu-transit-manager-plugin`
 - 文档：`https://blog.qjyg.de`
 
 ## 它能做什么
@@ -38,6 +40,12 @@
 https://github.com/canaan723/gugu-transit-manager-plugin
 ```
 
+中国大陆网络也可以使用：
+
+```text
+https://gitee.com/canaan723/gugu-transit-manager-plugin
+```
+
 ## 安装前端扩展
 
 ### 方式一：仓库地址安装
@@ -46,6 +54,12 @@ https://github.com/canaan723/gugu-transit-manager-plugin
 
 ```text
 https://github.com/canaan723/gugu-transit-manager
+```
+
+中国大陆网络如果 GitHub 不稳定，也可以填写：
+
+```text
+https://gitee.com/canaan723/gugu-transit-manager
 ```
 
 安装完成后，刷新页面或重启 SillyTavern。
