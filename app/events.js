@@ -239,9 +239,8 @@ export function createEventController(deps) {
             }
 
             const siteKey = String(form.dataset.siteKey || '');
-            if (siteKey) {
+            if (siteKey && !isSiteDirty(siteKey)) {
                 setSiteDirty(siteKey, true);
-                render(state);
             }
         });
 
@@ -258,9 +257,8 @@ export function createEventController(deps) {
             }
 
             const siteKey = String(form?.dataset.siteKey || '');
-            if (siteKey) {
+            if (siteKey && !isSiteDirty(siteKey)) {
                 setSiteDirty(siteKey, true);
-                render(state);
             }
         });
 
