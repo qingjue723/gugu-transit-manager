@@ -2,7 +2,7 @@ import { escapeHtml } from './formatters.js';
 
 const ABOUT_LINKS = [
     { label: '作者', value: '清绝', href: '', icon: 'fa-regular fa-user' },
-    { label: '文档', value: 'blog.qjyg.de', href: 'https://blog.qjyg.de', icon: 'fa-solid fa-book-open' },
+    { label: '文档', value: 'blog.qjyg.de', href: 'https://blog.qjyg.de/blog/gugu-transit-manager', icon: 'fa-solid fa-book-open' },
     { label: '前端仓库', value: 'canaan723/gugu-transit-manager', href: 'https://github.com/canaan723/gugu-transit-manager', icon: 'fa-brands fa-github' },
     { label: '后端仓库', value: 'canaan723/gugu-transit-manager-plugin', href: 'https://github.com/canaan723/gugu-transit-manager-plugin', icon: 'fa-brands fa-github' },
 ];
