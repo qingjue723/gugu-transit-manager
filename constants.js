@@ -1,4 +1,5 @@
 export const MODULE_NAME = 'third-party/gugu-transit-manager';
+export const EXTENSION_NAME = 'gugu-transit-manager';
 export const SETTINGS_KEY = 'transitHub';
 export const MENU_ENTRY_ID = 'transit_hub_menu_entry';
 export const UI_TITLE = '咕咕助手 - 中转管理';

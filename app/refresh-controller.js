@@ -1,9 +1,12 @@
 import {
     checkTransitHelper,
     detectSiteViaHelper,
+    fetchFrontendProjectStatus,
+    fetchFrontendProjectUpdates,
     fetchProjectStatus,
     fetchProjectUpdates,
     refreshSiteViaHelper,
+    updateFrontendProject,
     updateProjectRepos,
 } from '../helper-client.js';
 import { HELPER_BASE_URL, UI_TITLE } from '../constants.js';
@@ -29,6 +32,77 @@ const refreshTimers = new Map();
 
 function getErrorMessage(error) {
     return String(error?.message || error || '刷新失败。');
+}
+
+function getAboutUpdateTargets(updates) {
+    return {
+        frontend: updates?.frontend?.updateAvailable === true,
+        backend: updates?.backend?.updateAvailable === true,
+    };
+}
+
+function hasAboutUpdates(updates) {
+    const targets = getAboutUpdateTargets(updates);
+    return targets.frontend || targets.backend;
+}
+
+function mergeAboutStatus(nextValues) {
+    state.aboutStatus = {
+        ...(state.aboutStatus || {}),
+        ...nextValues,
+    };
+}
+
+async function loadFrontendAboutStatus() {
+    const frontend = await fetchFrontendProjectStatus();
+    return {
+        frontend,
+        frontendError: String(frontend?.error || ''),
+    };
+}
+
+async function loadBackendAboutStatus() {
+    try {
+        const helper = await checkTransitHelper(HELPER_BASE_URL);
+        const project = await fetchProjectStatus(HELPER_BASE_URL);
+        return {
+            helper,
+            backend: project?.backend || null,
+            backendPluginEnabled: project?.backendPluginEnabled ?? null,
+            backendError: '',
+        };
+    } catch (error) {
+        return {
+            helper: null,
+            backend: null,
+            backendPluginEnabled: null,
+            backendError: getErrorMessage(error),
+        };
+    }
+}
+
+async function loadAboutUpdateStatus() {
+    const [frontend, backendPayload] = await Promise.all([
+        fetchFrontendProjectUpdates(),
+        fetchProjectUpdates(HELPER_BASE_URL).catch(error => ({
+            backend: {
+                canCheckUpdates: false,
+                updateAvailable: false,
+                behindCount: 0,
+                error: getErrorMessage(error),
+            },
+        })),
+    ]);
+
+    return {
+        frontend,
+        backend: backendPayload?.backend || {
+            canCheckUpdates: false,
+            updateAvailable: false,
+            behindCount: 0,
+            error: '',
+        },
+    };
 }
 
 function isNewApiCredentialHintNeeded(site, error) {
@@ -67,25 +141,22 @@ export function createRefreshController(render) {
         state.aboutPending = true;
         render(state);
         try {
-            const helper = await checkTransitHelper(HELPER_BASE_URL);
-            const project = await fetchProjectStatus(HELPER_BASE_URL);
-            state.aboutStatus = {
-                helper,
-                project,
+            const [frontendStatus, backendStatus] = await Promise.all([
+                loadFrontendAboutStatus(),
+                loadBackendAboutStatus(),
+            ]);
+            mergeAboutStatus({
+                helper: backendStatus.helper,
+                project: {
+                    frontend: frontendStatus.frontend,
+                    backend: backendStatus.backend,
+                    backendPluginEnabled: backendStatus.backendPluginEnabled,
+                },
                 updates: state.aboutStatus?.updates || null,
                 lastUpdateResult: state.aboutStatus?.lastUpdateResult || null,
-                error: '',
-            };
+                error: backendStatus.backendError || frontendStatus.frontendError || '',
+            });
             return state.aboutStatus;
-        } catch (error) {
-            state.aboutStatus = {
-                helper: null,
-                project: null,
-                updates: null,
-                lastUpdateResult: null,
-                error: getErrorMessage(error),
-            };
-            throw error;
         } finally {
             state.aboutPending = false;
             render(state);
@@ -96,19 +167,12 @@ export function createRefreshController(render) {
         state.aboutPending = true;
         render(state);
         try {
-            const updates = await fetchProjectUpdates(HELPER_BASE_URL);
-            state.aboutStatus = {
-                ...(state.aboutStatus || {}),
+            const updates = await loadAboutUpdateStatus();
+            mergeAboutStatus({
                 updates,
-                error: '',
-            };
+                error: updates.backend?.error || updates.frontend?.error || '',
+            });
             return updates;
-        } catch (error) {
-            state.aboutStatus = {
-                ...(state.aboutStatus || {}),
-                error: getErrorMessage(error),
-            };
-            throw error;
         } finally {
             state.aboutPending = false;
             render(state);
@@ -119,23 +183,49 @@ export function createRefreshController(render) {
         state.aboutPending = true;
         render(state);
         try {
-            const result = await updateProjectRepos(HELPER_BASE_URL);
-            const helper = await checkTransitHelper(HELPER_BASE_URL).catch(() => null);
-            const project = await fetchProjectStatus(HELPER_BASE_URL).catch(() => null);
-            const updates = await fetchProjectUpdates(HELPER_BASE_URL).catch(() => null);
-            state.aboutStatus = {
-                helper,
-                project,
+            const currentUpdates = state.aboutStatus?.updates || await loadAboutUpdateStatus();
+            const targets = getAboutUpdateTargets(currentUpdates);
+            if (!targets.frontend && !targets.backend) {
+                mergeAboutStatus({
+                    updates: currentUpdates,
+                    error: '',
+                });
+                return {
+                    frontend: null,
+                    backend: null,
+                    skipped: true,
+                };
+            }
+
+            const [frontendResult, backendResult] = await Promise.all([
+                targets.frontend ? updateFrontendProject() : Promise.resolve(null),
+                targets.backend ? updateProjectRepos(HELPER_BASE_URL, { backend: true }) : Promise.resolve({ frontend: null, backend: null }),
+            ]);
+            const [frontendStatus, backendStatus, updates] = await Promise.all([
+                loadFrontendAboutStatus(),
+                loadBackendAboutStatus(),
+                loadAboutUpdateStatus(),
+            ]);
+            const result = {
+                frontend: frontendResult,
+                backend: backendResult?.backend || null,
+            };
+            mergeAboutStatus({
+                helper: backendStatus.helper,
+                project: {
+                    frontend: frontendStatus.frontend,
+                    backend: backendStatus.backend,
+                    backendPluginEnabled: backendStatus.backendPluginEnabled,
+                },
                 updates,
                 lastUpdateResult: result,
-                error: '',
-            };
+                error: backendStatus.backendError || frontendStatus.frontendError || updates.backend?.error || updates.frontend?.error || '',
+            });
             return result;
         } catch (error) {
-            state.aboutStatus = {
-                ...(state.aboutStatus || {}),
+            mergeAboutStatus({
                 error: getErrorMessage(error),
-            };
+            });
             throw error;
         } finally {
             state.aboutPending = false;
@@ -413,6 +503,7 @@ export function createRefreshController(render) {
         copyRequestBody,
         detectSiteType,
         handleTrackedRequest,
+        hasAboutUpdates,
         loadAboutStatus,
         refreshAllSites,
         refreshSite,

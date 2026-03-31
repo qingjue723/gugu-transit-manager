@@ -20,11 +20,21 @@ function renderRepoRow(label, repo, updateInfo) {
     const installed = repo?.installed;
     const version = repo?.version || repo?.manifestVersion || '未检测到';
     const updateAvailable = updateInfo?.updateAvailable === true;
-    const updateText = !repo
-        ? '需要先连接后端插件'
-        : updateInfo?.canCheckUpdates
-            ? (updateAvailable ? `可更新 · 落后 ${updateInfo.behindCount} 次提交` : '已是最新')
-            : (repo.isGitRepo ? '未检查更新' : '当前不是 Git 仓库');
+    const errorText = String(updateInfo?.error || repo?.error || '').trim();
+    const installText = repo?.installType === 'global'
+        ? '全局安装'
+        : repo?.installType === 'local'
+            ? '当前用户安装'
+            : '';
+    const updateText = errorText
+        ? errorText
+        : !repo
+            ? '未检测到'
+            : installed === false
+                ? '未安装'
+            : updateInfo?.canCheckUpdates
+                ? (updateAvailable ? `可更新 · 落后 ${updateInfo.behindCount} 次提交` : '已是最新')
+                : (repo.isGitRepo ? (installText || '未检查更新') : (installText || '当前不是 Git 仓库'));
     const badge = installed === true
         ? renderStateBadge('ok', '已安装')
         : installed === false
@@ -43,8 +53,32 @@ function renderRepoRow(label, repo, updateInfo) {
     `;
 }
 
+function getUpdateActionText(aboutStatus, aboutPending) {
+    if (aboutPending) {
+        return '处理中…';
+    }
+
+    const updates = aboutStatus?.updates || null;
+    const frontend = updates?.frontend?.updateAvailable === true;
+    const backend = updates?.backend?.updateAvailable === true;
+    if (frontend && backend) {
+        return '更新前后端';
+    }
+    if (frontend) {
+        return '更新前端';
+    }
+    if (backend) {
+        return '更新后端';
+    }
+    if (updates) {
+        return '已是最新';
+    }
+
+    return '插件更新';
+}
+
 function renderStatusSection(aboutStatus, aboutPending) {
-    const project = aboutStatus?.project || null;
+    const project = aboutStatus?.project || {};
     const updates = aboutStatus?.updates || null;
     const helperReady = Boolean(aboutStatus?.helper?.ready);
     const backendEnabled = project?.backendPluginEnabled;
@@ -62,6 +96,7 @@ function renderStatusSection(aboutStatus, aboutPending) {
         : backendEnabled === false
             ? renderStateBadge('warn', '未开启')
             : renderStateBadge('muted', '未检测');
+    const updateActionText = getUpdateActionText(aboutStatus, aboutPending);
 
     return `
         <section class="transit-hub-panel transit-hub-about-hero">
@@ -89,11 +124,10 @@ function renderStatusSection(aboutStatus, aboutPending) {
                 ${renderRepoRow('前端扩展', project?.frontend, updates?.frontend)}
                 ${renderRepoRow('后端插件', project?.backend, updates?.backend)}
             </div>
-            <div class="transit-hub-about-actions">
-                <button class="transit-hub-action" type="button" data-action="check-project-updates" ${aboutPending ? 'disabled' : ''}>检查更新</button>
-                <button class="transit-hub-primary" type="button" data-action="update-project" ${aboutPending ? 'disabled' : ''}>更新前后端</button>
+            <div class="transit-hub-detail-actions transit-hub-detail-actions-single">
+                <button class="transit-hub-primary" type="button" data-action="manage-project-updates" ${aboutPending ? 'disabled' : ''}>${escapeHtml(updateActionText)}</button>
             </div>
-            ${aboutStatus?.lastUpdateResult ? '<div class="transit-hub-detail-meta transit-hub-about-note">后端插件更新后需要重启酒馆才能生效。</div>' : ''}
+            ${aboutStatus?.lastUpdateResult?.backend?.updated === true ? '<div class="transit-hub-detail-meta transit-hub-about-note">后端插件更新后需要重启酒馆才能生效。</div>' : ''}
         </section>
     `;
 }

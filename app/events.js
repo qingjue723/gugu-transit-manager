@@ -36,6 +36,7 @@ export function createEventController(deps) {
         refreshAllSites,
         refreshSite,
         detectSiteType,
+        hasAboutUpdates,
         loadAboutStatus,
         checkAboutUpdates,
         updateAboutProject,
@@ -58,15 +59,36 @@ export function createEventController(deps) {
             return;
         }
 
-        if (action === 'check-project-updates') {
-            await checkAboutUpdates();
-            globalThis.toastr?.success?.('检查完成', uiTitle, { timeOut: 1200 });
-            return;
-        }
+        if (action === 'manage-project-updates') {
+            const updates = state.aboutStatus?.updates || null;
+            if (!hasAboutUpdates(updates)) {
+                const checked = await checkAboutUpdates();
+                if (hasAboutUpdates(checked)) {
+                    globalThis.toastr?.success?.('已检查到新版本，可以直接更新。', uiTitle, { timeOut: 1600 });
+                    return;
+                }
 
-        if (action === 'update-project') {
-            await updateAboutProject();
-            globalThis.toastr?.success?.('前端扩展和后端插件已尝试更新，后端插件更新后请重启酒馆。', uiTitle, { timeOut: 2200 });
+                globalThis.toastr?.success?.('已是最新。', uiTitle, { timeOut: 1400 });
+                return;
+            }
+
+            const result = await updateAboutProject();
+            const frontendUpdated = result?.frontend?.updated === true;
+            const backendUpdated = result?.backend?.updated === true;
+            if (backendUpdated && frontendUpdated) {
+                globalThis.toastr?.success?.('前端扩展已更新，刷新页面即可；后端插件已更新，需重启酒馆。', uiTitle, { timeOut: 2800 });
+                return;
+            }
+            if (backendUpdated) {
+                globalThis.toastr?.success?.('后端插件已更新，需重启酒馆后生效。', uiTitle, { timeOut: 2400 });
+                return;
+            }
+            if (frontendUpdated) {
+                globalThis.toastr?.success?.('前端扩展已更新，刷新页面即可生效。', uiTitle, { timeOut: 2200 });
+                return;
+            }
+
+            globalThis.toastr?.success?.('已是最新。', uiTitle, { timeOut: 1400 });
             return;
         }
 
