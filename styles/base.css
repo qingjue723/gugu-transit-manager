@@ -39,7 +39,8 @@
 .transit-hub-detail-actions,
 .transit-hub-summary-grid,
 .transit-hub-form,
-.transit-hub-link-list {
+.transit-hub-link-list,
+.transit-hub-settings-stack {
     display: grid;
     gap: 6px;
 }
@@ -220,7 +221,7 @@
 
 .transit-hub-home-tabs {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
 }
 
@@ -261,4 +262,17 @@
     color: var(--th-muted);
     background: color-mix(in srgb, var(--th-text) 6%, transparent);
     font: 400 12px/1.45 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-dirty-hint {
+    padding: 7px 10px;
+    border: 1px solid color-mix(in srgb, var(--th-accent) 26%, var(--th-border));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--th-accent) 10%, var(--th-surface));
+    color: var(--th-text);
+    font: 500 11.5px/1.35 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.transit-hub-settings-savebar {
+    margin-top: 2px;
 }

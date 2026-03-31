@@ -86,3 +86,12 @@
     color: color-mix(in srgb, var(--th-text) 76%, transparent);
     background: color-mix(in srgb, var(--th-surface-soft) 94%, black 6%);
 }
+
+.transit-hub-about-banner {
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--th-accent) 30%, var(--th-border));
+    background: color-mix(in srgb, var(--th-accent) 12%, var(--th-surface));
+    color: var(--th-text);
+    font: 500 12px/1.45 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}

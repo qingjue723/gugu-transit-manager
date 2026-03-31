@@ -1,5 +1,5 @@
 .transit-hub-list-row {
-    padding: 8px;
+    padding: 7px 8px;
     border: 1px solid var(--th-border);
     border-radius: 14px;
     background: linear-gradient(180deg, color-mix(in srgb, white 4%, transparent), color-mix(in srgb, var(--th-surface-soft) 94%, transparent));
@@ -12,7 +12,7 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 
 .transit-hub-top-alert-text {
@@ -36,12 +36,14 @@
 .transit-hub-list-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
+    align-items: start;
     gap: 8px;
 }
 
 .transit-hub-list-main {
     min-width: 0;
+    display: grid;
+    gap: 2px;
 }
 
 .transit-hub-list-title-line {
@@ -94,44 +96,44 @@
 .transit-hub-list-actions {
     display: inline-flex;
     align-items: center;
+    align-self: center;
     gap: 4px;
     flex: 0 0 auto;
 }
 
 .transit-hub-list-note {
-    margin-top: 2px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--th-muted);
-    font: 400 11px/1.3 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font: 400 10.5px/1.25 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
 .transit-hub-list-foot {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: end;
-    gap: 8px;
-    margin-top: 6px;
+    gap: 6px;
+    margin-top: 5px;
 }
 
 .transit-hub-row-metric {
     display: grid;
-    gap: 2px;
+    gap: 1px;
 }
 
 .transit-hub-row-metric-label {
     color: var(--th-muted);
-    font: 500 10.5px/1.1 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font: 500 10px/1.1 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
 .transit-hub-row-metric-value {
     display: block;
-    font: 600 12px/1.1 "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font: 600 11.5px/1.1 "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 .transit-hub-row-metric-primary .transit-hub-row-metric-value {
-    font-size: 15px;
+    font-size: 14px;
     color: color-mix(in srgb, var(--th-text) 96%, white 4%);
 }
 
@@ -175,4 +177,8 @@
 .transit-hub-error-indicator-warning {
     color: color-mix(in srgb, #f3be63 86%, var(--th-text));
     opacity: 0.82;
+}
+
+.transit-hub-home-list {
+    gap: 5px;
 }

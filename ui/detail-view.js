@@ -168,7 +168,7 @@ function renderTabContent(site, detailTab) {
     return renderOverviewTab(site);
 }
 
-export function renderDetail(site, isRefreshing, detailTab) {
+export function renderDetail(site, isRefreshing, detailTab, isDirty = false) {
     const pinTitle = site.meta?.pinned ? '取消置顶' : '置顶';
     return `
         <section class="transit-hub-view">
@@ -188,6 +188,7 @@ export function renderDetail(site, isRefreshing, detailTab) {
                     </button>
                 </div>
             </header>
+            ${isDirty && detailTab === 'settings' ? '<div class="transit-hub-dirty-hint">设置有未保存的修改</div>' : ''}
             ${renderTabBar(detailTab)}
             ${renderTabContent(site, detailTab)}
         </section>

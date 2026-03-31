@@ -1,9 +1,11 @@
 import { getRequestHeaders } from '../../../../script.js';
-import { EXTENSION_NAME, MODULE_NAME } from './constants.js';
+import { EXTENSION_NAME, MODULE_NAME, TRANSIT_INSTALL_MARKER_FILE, TRANSIT_MARKER_TTL_MS } from './constants.js';
 
 const DEFAULT_PLUGIN_BASE_URL = '/api/plugins/transit_hub_server';
 const EXTENSIONS_API_BASE_URL = '/api/extensions';
 const MANIFEST_URL = `/scripts/extensions/${MODULE_NAME}/manifest.json`;
+const INSTALL_MARKER_URL = `/scripts/extensions/${MODULE_NAME}/${TRANSIT_INSTALL_MARKER_FILE}`;
+const UPDATE_MARKER_KEY = 'transitUpdateMarker';
 
 export function normalizeHelperBaseUrl(value) {
     const trimmed = String(value ?? '').trim();
@@ -20,6 +22,58 @@ export function normalizeHelperBaseUrl(value) {
     } catch {
         return trimmed.replace(/\/+$/, '');
     }
+}
+
+function isFreshMarker(marker) {
+    const updatedAt = Number(marker?.updatedAt || marker?.installedAt || 0);
+    return Boolean(updatedAt) && (Date.now() - updatedAt) <= TRANSIT_MARKER_TTL_MS;
+}
+
+function readStoredUpdateMarker() {
+    try {
+        const raw = localStorage.getItem(UPDATE_MARKER_KEY);
+        if (!raw) {
+            return null;
+        }
+
+        const marker = JSON.parse(raw);
+        if (!isFreshMarker(marker)) {
+            localStorage.removeItem(UPDATE_MARKER_KEY);
+            return null;
+        }
+
+        return marker;
+    } catch {
+        localStorage.removeItem(UPDATE_MARKER_KEY);
+        return null;
+    }
+}
+
+async function readInstallMarkerFile() {
+    try {
+        const response = await fetch(INSTALL_MARKER_URL, { cache: 'no-store' });
+        if (!response.ok) {
+            return null;
+        }
+
+        const marker = await response.json();
+        return isFreshMarker(marker) ? marker : null;
+    } catch {
+        return null;
+    }
+}
+
+function buildMarkerHint(marker, currentCommitHash) {
+    if (!marker || !currentCommitHash) {
+        return '';
+    }
+
+    const frontendCommit = String(marker?.frontend?.commit || '').trim();
+    if (frontendCommit && frontendCommit === currentCommitHash) {
+        return '刚安装完成';
+    }
+
+    return '';
 }
 
 function getFetchErrorMessage(response, payload, fallback) {
@@ -112,22 +166,17 @@ function buildFrontendVersionText(manifestVersion, versionInfo) {
     return '未检测到';
 }
 
-function buildFrontendUpdateStatus(installed, versionInfo, error = '') {
-    if (!installed) {
+function buildFrontendUpdateStatus(installed, versionInfo, error = '', markerHint = '') {
+    if (!installed || error) {
         return {
             canCheckUpdates: false,
             updateAvailable: false,
             behindCount: 0,
+            remoteUrl: '',
+            currentBranchName: '',
+            currentCommitHash: '',
             error,
-        };
-    }
-
-    if (error) {
-        return {
-            canCheckUpdates: false,
-            updateAvailable: false,
-            behindCount: 0,
-            error,
+            markerHint,
         };
     }
 
@@ -135,16 +184,24 @@ function buildFrontendUpdateStatus(installed, versionInfo, error = '') {
     return {
         canCheckUpdates: isGitRepo,
         updateAvailable: isGitRepo ? versionInfo?.isUpToDate === false : false,
-        behindCount: 0,
+        behindCount: Number(versionInfo?.behindCount || 0),
         remoteUrl: String(versionInfo?.remoteUrl || ''),
         currentBranchName: String(versionInfo?.currentBranchName || ''),
         currentCommitHash: String(versionInfo?.currentCommitHash || ''),
         error: '',
+        markerHint,
     };
 }
 
-export async function fetchFrontendProjectStatus() {
+async function loadFrontendVersionInfo() {
     const manifestVersion = await fetchManifestVersion();
+    const installMarker = await readInstallMarkerFile();
+    const updateMarker = readStoredUpdateMarker();
+    return { manifestVersion, installMarker, updateMarker };
+}
+
+export async function fetchFrontendProjectStatus() {
+    const { manifestVersion, installMarker } = await loadFrontendVersionInfo();
     let installed = null;
     try {
         installed = await resolveInstalledExtension();
@@ -155,6 +212,7 @@ export async function fetchFrontendProjectStatus() {
             version: manifestVersion || '未检测到',
             manifestVersion,
             installType: '',
+            markerHint: '',
             error: String(error?.message || error || '读取前端扩展失败。'),
         };
     }
@@ -166,6 +224,7 @@ export async function fetchFrontendProjectStatus() {
             version: manifestVersion || '未检测到',
             manifestVersion,
             installType: '',
+            markerHint: '',
             error: '',
         };
     }
@@ -181,6 +240,7 @@ export async function fetchFrontendProjectStatus() {
             version: buildFrontendVersionText(manifestVersion, versionInfo),
             manifestVersion,
             installType: installed.type,
+            markerHint: buildMarkerHint(installMarker, String(versionInfo?.currentCommitHash || '').trim()),
             error: '',
         };
     } catch (error) {
@@ -190,21 +250,23 @@ export async function fetchFrontendProjectStatus() {
             version: manifestVersion || '未检测到',
             manifestVersion,
             installType: installed.type,
+            markerHint: '',
             error: String(error?.message || error || '读取前端扩展失败。'),
         };
     }
 }
 
 export async function fetchFrontendProjectUpdates() {
+    const { installMarker } = await loadFrontendVersionInfo();
     let installed = null;
     try {
         installed = await resolveInstalledExtension();
     } catch (error) {
-        return buildFrontendUpdateStatus(true, null, String(error?.message || error || '检查前端扩展更新失败。'));
+        return buildFrontendUpdateStatus(true, null, String(error?.message || error || '检查前端扩展更新失败。'), '');
     }
 
     if (!installed) {
-        return buildFrontendUpdateStatus(false, null, '');
+        return buildFrontendUpdateStatus(false, null, '', '');
     }
 
     try {
@@ -212,9 +274,10 @@ export async function fetchFrontendProjectUpdates() {
             extensionName: EXTENSION_NAME,
             global: installed.global,
         });
-        return buildFrontendUpdateStatus(true, versionInfo, '');
+        const currentCommitHash = String(versionInfo?.currentCommitHash || '').trim();
+        return buildFrontendUpdateStatus(true, versionInfo, '', buildMarkerHint(installMarker, currentCommitHash));
     } catch (error) {
-        return buildFrontendUpdateStatus(true, null, String(error?.message || error || '检查前端扩展更新失败。'));
+        return buildFrontendUpdateStatus(true, null, String(error?.message || error || '检查前端扩展更新失败。'), '');
     }
 }
 
@@ -232,6 +295,32 @@ export async function updateFrontendProject() {
         ...payload,
         updated: payload?.isUpToDate === false,
     };
+}
+
+export function saveUpdateMarker(marker) {
+    try {
+        localStorage.setItem(UPDATE_MARKER_KEY, JSON.stringify({
+            frontendRefresh: marker?.frontendRefresh === true,
+            backendRestart: marker?.backendRestart === true,
+            frontend: marker?.frontend || {},
+            backend: marker?.backend || {},
+            updatedAt: Date.now(),
+        }));
+    } catch {
+        // Ignore storage failures.
+    }
+}
+
+export function readUpdateMarker() {
+    return readStoredUpdateMarker();
+}
+
+export function clearUpdateMarker() {
+    try {
+        localStorage.removeItem(UPDATE_MARKER_KEY);
+    } catch {
+        // Ignore storage failures.
+    }
 }
 
 export async function checkTransitHelper(helperBaseUrl) {
@@ -316,3 +405,4 @@ export async function detectSiteViaHelper(helperBaseUrl, { site, profile }) {
 
     return payload.data;
 }
+

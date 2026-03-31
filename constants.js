@@ -7,6 +7,8 @@ export const HELPER_BASE_URL = '/api/plugins/transit_hub_server';
 export const CURRENT_PROFILE_ID = '__transit_current__';
 export const CURRENT_ONLY_KEY = '__transit_current_only__';
 export const UNKNOWN_ADAPTER_ID = '';
+export const TRANSIT_INSTALL_MARKER_FILE = '.install-marker.json';
+export const TRANSIT_MARKER_TTL_MS = 10 * 60 * 1000;
 
 export const DEFAULT_SETTINGS = {
     version: 8,

@@ -1,12 +1,11 @@
 @media (max-width: 560px) {
     .transit-hub-shell {
-        padding: 8px;
+        padding: 7px;
         border-radius: 16px;
     }
 
     .transit-hub-header {
-        flex-direction: column;
-        align-items: stretch;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .transit-hub-primary,
@@ -25,11 +24,13 @@
     }
 
     .transit-hub-list-head {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
     }
 
     .transit-hub-list-actions {
         justify-content: flex-end;
+        align-self: center;
     }
 
     .transit-hub-group-head {
@@ -45,7 +46,13 @@
     }
 
     .transit-hub-tabs {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .transit-hub-tab {
+        min-width: 0;
+        font-size: 11px;
+        padding: 6px 4px;
     }
 
     .transit-hub-inline-setting {
@@ -53,12 +60,11 @@
     }
 
     .transit-hub-detail-top-actions {
-        grid-column: 1 / -1;
-        justify-content: stretch;
+        justify-content: flex-end;
     }
 
     .transit-hub-detail-top-actions .transit-hub-primary {
-        flex: 1 1 auto;
+        flex: 0 0 auto;
     }
 
     .transit-hub-inline-row,
@@ -71,5 +77,46 @@
     .transit-hub-history-value {
         width: 100%;
         text-align: left;
+    }
+
+    .transit-hub-home-list {
+        gap: 4px;
+    }
+
+    .transit-hub-list-row {
+        padding: 6px 7px;
+    }
+
+    .transit-hub-list-foot {
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    .transit-hub-row-metric-label {
+        font-size: 9.5px;
+    }
+
+    .transit-hub-row-metric-value {
+        font-size: 11px;
+    }
+
+    .transit-hub-row-metric-primary .transit-hub-row-metric-value {
+        font-size: 13px;
+    }
+
+    .transit-hub-list-title {
+        font-size: 12.5px;
+    }
+
+    .transit-hub-list-note,
+    .transit-hub-list-url {
+        font-size: 10px;
+        line-height: 1.2;
+    }
+
+    .transit-hub-badge {
+        min-height: 18px;
+        padding: 0 6px;
+        font-size: 10px;
     }
 }

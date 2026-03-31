@@ -126,8 +126,8 @@ function renderHomeRow(site, isRefreshing) {
                         <div class="transit-hub-list-badges">${renderStatusBadges(site)}</div>
                     </div>
                     ${renderSiteUrlLine(site)}
-                    ${renderSiteNote(site)}
                     ${renderSiteRefreshMeta(site, isRefreshing)}
+                    ${renderSiteNote(site)}
                 </div>
                 ${renderActionBar(site, isRefreshing)}
             </div>
@@ -189,7 +189,7 @@ export function renderHome(sites, refreshingKeys, options) {
                 </button>
             </header>
             ${renderGroupTabs(groups, activeGroupId)}
-            <div class="transit-hub-list">
+            <div class="transit-hub-list transit-hub-home-list">
                 ${visibleSites.length
                     ? visibleSites.map(site => renderHomeRow(site, refreshingKeys.includes(site.key))).join('')
                     : '<div class="transit-hub-empty">这个分组还没有站点</div>'}

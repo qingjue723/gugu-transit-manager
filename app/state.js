@@ -9,6 +9,7 @@ export const state = {
     refreshingKeys: [],
     refreshAllPending: false,
     startupRefreshDone: false,
+    dirtyForms: {},
 };
 
 export function getSite(siteKey) {
@@ -39,4 +40,18 @@ export function isIgnoredError(site) {
 
 export function isPinned(site) {
     return Boolean(site?.meta?.pinned);
+}
+
+export function isSiteDirty(siteKey) {
+    return Boolean(state.dirtyForms?.[siteKey]);
+}
+
+export function setSiteDirty(siteKey, dirty) {
+    const next = { ...(state.dirtyForms || {}) };
+    if (dirty) {
+        next[siteKey] = true;
+    } else {
+        delete next[siteKey];
+    }
+    state.dirtyForms = next;
 }

@@ -1,6 +1,6 @@
 import { eventSource, event_types } from '../../../../events.js';
 import { getRootElement } from './rendering.js';
-import { getSite, state } from './state.js';
+import { getSite, isSiteDirty, setSiteDirty, state } from './state.js';
 
 function openUrl(url) {
     if (url) {
@@ -27,6 +27,34 @@ function buildMetaPayload(form) {
     };
 }
 
+function buildPendingApplyToast(pendingApply) {
+    if (pendingApply?.frontendRefresh && pendingApply?.backendRestart) {
+        return '前端已更新，刷新页面即可；后端已更新，重启酒馆后生效。';
+    }
+    if (pendingApply?.frontendRefresh) {
+        return '前端已更新，刷新页面后生效。';
+    }
+    if (pendingApply?.backendRestart) {
+        return '后端已更新，重启酒馆后生效。';
+    }
+    return '';
+}
+
+function confirmDiscardIfDirty(siteKey, uiTitle) {
+    if (!siteKey || !isSiteDirty(siteKey)) {
+        return true;
+    }
+
+    const confirmed = window.confirm('设置还没有保存，返回后会丢失本次修改。确定继续吗？');
+    if (confirmed) {
+        setSiteDirty(siteKey, false);
+        return true;
+    }
+
+    globalThis.toastr?.warning?.('请先保存设置。', uiTitle, { timeOut: 1600 });
+    return false;
+}
+
 export function createEventController(deps) {
     const {
         render,
@@ -37,6 +65,7 @@ export function createEventController(deps) {
         refreshSite,
         detectSiteType,
         hasAboutUpdates,
+        hasPendingApply,
         loadAboutStatus,
         checkAboutUpdates,
         updateAboutProject,
@@ -48,7 +77,7 @@ export function createEventController(deps) {
     } = deps;
 
     async function handleAction(action, button, uiTitle) {
-        const siteKey = button.dataset.siteKey || '';
+        const siteKey = button.dataset.siteKey || state.selectedSiteKey || '';
         const site = getSite(siteKey);
 
         if (action === 'open-about') {
@@ -60,6 +89,12 @@ export function createEventController(deps) {
         }
 
         if (action === 'manage-project-updates') {
+            const pendingApply = state.aboutStatus?.pendingApply || null;
+            if (hasPendingApply(pendingApply)) {
+                globalThis.toastr?.success?.(buildPendingApplyToast(pendingApply), uiTitle, { timeOut: 2600 });
+                return;
+            }
+
             const updates = state.aboutStatus?.updates || null;
             if (!hasAboutUpdates(updates)) {
                 const checked = await checkAboutUpdates();
@@ -103,6 +138,9 @@ export function createEventController(deps) {
         }
 
         if (action === 'back-home') {
+            if (!confirmDiscardIfDirty(state.selectedSiteKey, uiTitle)) {
+                return;
+            }
             state.selectedSiteKey = '';
             state.showAbout = false;
             state.detailTab = 'overview';
@@ -111,6 +149,9 @@ export function createEventController(deps) {
         }
 
         if (action === 'switch-tab') {
+            if (state.detailTab === 'settings' && button.dataset.tab !== 'settings' && !confirmDiscardIfDirty(state.selectedSiteKey, uiTitle)) {
+                return;
+            }
             state.detailTab = String(button.dataset.tab || 'overview');
             render(state);
             return;
@@ -186,6 +227,24 @@ export function createEventController(deps) {
             }
         });
 
+        root.addEventListener('input', event => {
+            const target = event.target;
+            if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) {
+                return;
+            }
+
+            const form = target.closest('form[data-action="save-meta"]');
+            if (!(form instanceof HTMLFormElement)) {
+                return;
+            }
+
+            const siteKey = String(form.dataset.siteKey || '');
+            if (siteKey) {
+                setSiteDirty(siteKey, true);
+                render(state);
+            }
+        });
+
         root.addEventListener('change', event => {
             const target = event.target;
             if (!(target instanceof HTMLInputElement) || target.name !== 'enableIntervalRefresh') {
@@ -196,6 +255,12 @@ export function createEventController(deps) {
             const intervalInput = form?.querySelector('input[name="autoRefreshIntervalMinutes"]');
             if (intervalInput instanceof HTMLInputElement) {
                 intervalInput.disabled = !target.checked;
+            }
+
+            const siteKey = String(form?.dataset.siteKey || '');
+            if (siteKey) {
+                setSiteDirty(siteKey, true);
+                render(state);
             }
         });
 
@@ -220,6 +285,7 @@ export function createEventController(deps) {
                 }
             }
 
+            setSiteDirty(siteKey, false);
             globalThis.toastr?.success?.('已保存', uiTitle, { timeOut: 1200 });
             await syncSites();
         });

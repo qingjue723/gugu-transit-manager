@@ -1,11 +1,14 @@
 import {
     checkTransitHelper,
+    clearUpdateMarker,
     detectSiteViaHelper,
     fetchFrontendProjectStatus,
     fetchFrontendProjectUpdates,
     fetchProjectStatus,
     fetchProjectUpdates,
+    readUpdateMarker,
     refreshSiteViaHelper,
+    saveUpdateMarker,
     updateFrontendProject,
     updateProjectRepos,
 } from '../helper-client.js';
@@ -50,6 +53,30 @@ function mergeAboutStatus(nextValues) {
     state.aboutStatus = {
         ...(state.aboutStatus || {}),
         ...nextValues,
+    };
+}
+
+function buildPendingApply(result) {
+    return {
+        frontendRefresh: result?.frontend?.updated === true,
+        backendRestart: result?.backend?.updated === true,
+    };
+}
+
+function hasPendingApply(pendingApply) {
+    return Boolean(pendingApply?.frontendRefresh || pendingApply?.backendRestart);
+}
+
+function buildUpdateMarker(result, project) {
+    return {
+        frontendRefresh: result?.frontend?.updated === true,
+        backendRestart: result?.backend?.updated === true,
+        frontend: {
+            commit: String(project?.frontend?.version || '').match(/\(([0-9a-f]{7,})\)$/i)?.[1] || '',
+        },
+        backend: {
+            commit: String(result?.backend?.after || '').trim(),
+        },
     };
 }
 
@@ -145,6 +172,7 @@ export function createRefreshController(render) {
                 loadFrontendAboutStatus(),
                 loadBackendAboutStatus(),
             ]);
+            const pendingApply = readUpdateMarker();
             mergeAboutStatus({
                 helper: backendStatus.helper,
                 project: {
@@ -154,6 +182,7 @@ export function createRefreshController(render) {
                 },
                 updates: state.aboutStatus?.updates || null,
                 lastUpdateResult: state.aboutStatus?.lastUpdateResult || null,
+                pendingApply: hasPendingApply(pendingApply) ? pendingApply : null,
                 error: backendStatus.backendError || frontendStatus.frontendError || '',
             });
             return state.aboutStatus;
@@ -168,8 +197,10 @@ export function createRefreshController(render) {
         render(state);
         try {
             const updates = await loadAboutUpdateStatus();
+            const pendingApply = readUpdateMarker();
             mergeAboutStatus({
                 updates,
+                pendingApply: hasPendingApply(pendingApply) ? pendingApply : null,
                 error: updates.backend?.error || updates.frontend?.error || '',
             });
             return updates;
@@ -186,8 +217,10 @@ export function createRefreshController(render) {
             const currentUpdates = state.aboutStatus?.updates || await loadAboutUpdateStatus();
             const targets = getAboutUpdateTargets(currentUpdates);
             if (!targets.frontend && !targets.backend) {
+                clearUpdateMarker();
                 mergeAboutStatus({
                     updates: currentUpdates,
+                    pendingApply: null,
                     error: '',
                 });
                 return {
@@ -210,6 +243,16 @@ export function createRefreshController(render) {
                 frontend: frontendResult,
                 backend: backendResult?.backend || null,
             };
+            const pendingApply = buildPendingApply(result);
+            if (hasPendingApply(pendingApply)) {
+                saveUpdateMarker(buildUpdateMarker(result, {
+                    frontend: frontendStatus.frontend,
+                    backend: backendStatus.backend,
+                }));
+            } else {
+                clearUpdateMarker();
+            }
+
             mergeAboutStatus({
                 helper: backendStatus.helper,
                 project: {
@@ -219,6 +262,7 @@ export function createRefreshController(render) {
                 },
                 updates,
                 lastUpdateResult: result,
+                pendingApply: hasPendingApply(pendingApply) ? pendingApply : null,
                 error: backendStatus.backendError || frontendStatus.frontendError || updates.backend?.error || updates.frontend?.error || '',
             });
             return result;
@@ -327,7 +371,7 @@ export function createRefreshController(render) {
 
     async function refreshSite(siteKey) {
         const resolved = await resolveRefreshSite(siteKey);
-        let site = resolved.site;
+        const site = resolved.site;
         if (!site || state.refreshingKeys.includes(siteKey)) {
             return;
         }
@@ -504,6 +548,7 @@ export function createRefreshController(render) {
         detectSiteType,
         handleTrackedRequest,
         hasAboutUpdates,
+        hasPendingApply,
         loadAboutStatus,
         refreshAllSites,
         refreshSite,
@@ -514,3 +559,4 @@ export function createRefreshController(render) {
         updateAboutProject,
     };
 }
+

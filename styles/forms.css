@@ -150,3 +150,7 @@
     color: var(--th-text);
     background: color-mix(in srgb, var(--th-surface-soft) 96%, black 4%);
 }
+
+.transit-hub-settings-stack {
+    gap: 8px;
+}
