@@ -19,6 +19,7 @@ const eventController = createEventController({
     refreshSite: refreshController.refreshSite,
     detectSiteType: refreshController.detectSiteType,
     hasAboutUpdates: refreshController.hasAboutUpdates,
+    hasPendingApply: refreshController.hasPendingApply,
     loadAboutStatus: refreshController.loadAboutStatus,
     checkAboutUpdates: refreshController.checkAboutUpdates,
     updateAboutProject: refreshController.updateAboutProject,
