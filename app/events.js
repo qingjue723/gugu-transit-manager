@@ -10,21 +10,27 @@ function openUrl(url) {
 
 function buildMetaPayload(form) {
     const data = new FormData(form);
-    return {
-        adapterId: String(data.get('adapterId') || '').trim(),
-        group: String(data.get('group') || '').trim(),
-        note: String(data.get('note') || '').trim(),
-        homepage: String(data.get('homepage') || '').trim(),
-        refreshBaseUrl: String(data.get('refreshBaseUrl') || '').trim(),
-        benefit: String(data.get('benefit') || '').trim(),
-        status: String(data.get('status') || '').trim(),
-        source: String(data.get('source') || '').trim(),
-        panelAccessToken: String(data.get('panelAccessToken') || '').trim(),
-        panelUserId: String(data.get('panelUserId') || '').trim(),
-        autoRefreshMode: data.get('enableIntervalRefresh') === 'on' ? 'interval' : 'manual',
-        autoRefreshIntervalMinutes: String(data.get('autoRefreshIntervalMinutes') || '').trim(),
-        lowBalanceAlertThreshold: String(data.get('lowBalanceAlertThreshold') || '').trim(),
-    };
+    const has = name => form.elements.namedItem(name) != null;
+    const text = name => String(data.get(name) || '').trim();
+    const payload = {};
+
+    if (has('adapterId')) payload.adapterId = text('adapterId');
+    if (has('group')) payload.group = text('group');
+    if (has('note')) payload.note = text('note');
+    if (has('homepage')) payload.homepage = text('homepage');
+    if (has('refreshBaseUrl')) payload.refreshBaseUrl = text('refreshBaseUrl');
+    if (has('benefit')) payload.benefit = text('benefit');
+    if (has('status')) payload.status = text('status');
+    if (has('source')) payload.source = text('source');
+    if (has('panelAccessToken')) payload.panelAccessToken = text('panelAccessToken');
+    if (has('panelUserId')) payload.panelUserId = text('panelUserId');
+    if (has('enableIntervalRefresh')) {
+        payload.autoRefreshMode = data.get('enableIntervalRefresh') === 'on' ? 'interval' : 'manual';
+    }
+    if (has('autoRefreshIntervalMinutes')) payload.autoRefreshIntervalMinutes = text('autoRefreshIntervalMinutes');
+    if (has('lowBalanceAlertThreshold')) payload.lowBalanceAlertThreshold = text('lowBalanceAlertThreshold');
+
+    return payload;
 }
 
 function buildPendingApplyToast(pendingApply) {
@@ -272,7 +278,7 @@ export function createEventController(deps) {
             const siteKey = String(form.dataset.siteKey || '');
             const payload = buildMetaPayload(form);
             saveSiteMeta(siteKey, payload);
-            if (!payload.adapterId) {
+            if ('adapterId' in payload && !payload.adapterId) {
                 const site = getSite(siteKey);
                 if (site) {
                     saveSiteState(siteKey, {

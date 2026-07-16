@@ -4,7 +4,7 @@
   "js": "index.js",
   "css": "style.css",
   "author": "qingjue",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "auto_update": true,
   "minimum_client_version": "1.12.6"
 }

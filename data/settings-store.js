@@ -6,7 +6,7 @@ import {
     normalizeGroupName,
     normalizePositiveNumber,
     normalizeRefreshMode,
-    REFRESH_MODE_MANUAL,
+    REFRESH_MODE_INTERVAL,
     mergeMeta,
     mergeState,
 } from './site-normalizers.js';
@@ -85,28 +85,34 @@ function normalizeStoredState(siteStateByUrl) {
 }
 
 function buildNextMeta(existing, payload) {
-    const next = {};
+    const next = { ...existing };
 
     for (const [key, value] of Object.entries(payload)) {
         if (key === 'adapterId') {
             const text = String(value || '').trim();
             if (text) {
                 next.adapterId = text;
+            } else {
+                delete next.adapterId;
             }
             continue;
         }
 
         if (key === 'muteError' || key === 'pinned') {
-            if (value !== undefined) {
-                next[key] = Boolean(value);
+            if (value) {
+                next[key] = true;
+            } else {
+                delete next[key];
             }
             continue;
         }
 
         if (key === 'autoRefreshMode') {
             const mode = normalizeRefreshMode(value);
-            if (mode !== REFRESH_MODE_MANUAL) {
+            if (mode === REFRESH_MODE_INTERVAL) {
                 next.autoRefreshMode = mode;
+            } else {
+                delete next.autoRefreshMode;
             }
             continue;
         }
@@ -115,6 +121,8 @@ function buildNextMeta(existing, payload) {
             const number = normalizePositiveNumber(value);
             if (number !== null) {
                 next[key] = number;
+            } else {
+                delete next[key];
             }
             continue;
         }
@@ -123,6 +131,8 @@ function buildNextMeta(existing, payload) {
             const group = normalizeGroupName(value);
             if (group) {
                 next.group = group;
+            } else {
+                delete next.group;
             }
             continue;
         }
@@ -130,46 +140,9 @@ function buildNextMeta(existing, payload) {
         const text = String(value || '').trim();
         if (text) {
             next[key] = text;
+        } else {
+            delete next[key];
         }
-    }
-
-    if (!('adapterId' in payload) && existing.adapterId) {
-        next.adapterId = existing.adapterId;
-    }
-    if (!('muteError' in payload) && existing.muteError !== undefined) {
-        next.muteError = Boolean(existing.muteError);
-    }
-    if (!('pinned' in payload) && existing.pinned !== undefined) {
-        next.pinned = Boolean(existing.pinned);
-    }
-    if (!('autoRefreshMode' in payload) && existing.autoRefreshMode) {
-        next.autoRefreshMode = normalizeRefreshMode(existing.autoRefreshMode);
-    }
-    if (!('group' in payload) && existing.group) {
-        next.group = normalizeGroupName(existing.group);
-    }
-
-    const interval = normalizePositiveNumber(existing.autoRefreshIntervalMinutes);
-    if (!('autoRefreshIntervalMinutes' in payload) && interval !== null) {
-        next.autoRefreshIntervalMinutes = interval;
-    }
-
-    const threshold = normalizePositiveNumber(existing.lowBalanceAlertThreshold);
-    if (!('lowBalanceAlertThreshold' in payload) && threshold !== null) {
-        next.lowBalanceAlertThreshold = threshold;
-    }
-
-    if (!String(next.adapterId || '').trim()) {
-        delete next.adapterId;
-    }
-    if (next.muteError === false) {
-        delete next.muteError;
-    }
-    if (next.pinned === false) {
-        delete next.pinned;
-    }
-    if (normalizeRefreshMode(next.autoRefreshMode) === REFRESH_MODE_MANUAL) {
-        delete next.autoRefreshMode;
     }
 
     return next;

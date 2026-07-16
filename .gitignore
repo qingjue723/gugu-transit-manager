@@ -4,3 +4,4 @@ node_modules/
 Thumbs.db
 *.tmp
 *.bak
+.install-marker.json
